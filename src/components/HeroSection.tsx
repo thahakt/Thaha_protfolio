@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 
 export default function HeroSection() {
@@ -170,9 +171,9 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Orchid visual side */}
+        {/* Developer portrait side */}
         <div ref={orchidRef} className="flex justify-center items-center opacity-0">
-          <OrchidHero />
+          <DeveloperPortrait />
         </div>
       </div>
 
@@ -185,19 +186,58 @@ export default function HeroSection() {
   );
 }
 
-function OrchidHero() {
+function DeveloperPortrait() {
+  const imgRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!imgRef.current) return;
+    // Gentle continuous float via GSAP
+    gsap.to(imgRef.current, {
+      y: -14,
+      duration: 3.2,
+      ease: "sine.inOut",
+      repeat: -1,
+      yoyo: true,
+    });
+  }, []);
+
   return (
-    <div className="relative w-[340px] h-[340px] md:w-[420px] md:h-[420px]">
-      {/* Outer glow ring */}
-      <div className="absolute inset-0 rounded-full bg-gradient-to-br from-emerald-100/60 to-green-50/40 animate-pulse-glow" />
+    <div className="relative w-[320px] h-[320px] md:w-[400px] md:h-[400px]">
+      {/* Ambient emerald glow behind the portrait */}
+      <div className="absolute inset-0 rounded-full bg-gradient-to-br from-emerald-300/50 via-green-200/30 to-teal-200/20 blur-3xl scale-110" />
 
-      {/* Rotating ring */}
-      <div className="absolute inset-4 rounded-full border border-dashed border-emerald-200/60 animate-spin-slow" />
+      {/* Outer animated pulse ring */}
+      <div className="absolute inset-0 rounded-full border-2 border-emerald-300/40 animate-pulse-glow" />
 
-      {/* Main orchid SVG */}
-      <div className="absolute inset-0 flex items-center justify-center animate-float">
-        <HeroOrchidSVG />
+      {/* Slowly rotating dashed ring */}
+      <div className="absolute -inset-3 rounded-full border border-dashed border-emerald-200/50 animate-spin-slow" />
+
+      {/* Second counter-rotating ring for premium depth */}
+      <div
+        className="absolute -inset-6 rounded-full border border-dotted border-teal-200/30"
+        style={{ animation: "spin 18s linear infinite reverse" }}
+      />
+
+      {/* Profile image container — floats via GSAP */}
+      <div ref={imgRef} className="absolute inset-0 rounded-full overflow-hidden">
+        {/* Glass backdrop ring */}
+        <div className="absolute inset-0 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 shadow-2xl" />
+
+        {/* Hover glow overlay */}
+        <div className="absolute inset-0 rounded-full bg-gradient-to-t from-emerald-400/20 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity duration-500 z-10" />
+
+        {/* Developer portrait */}
+        <Image
+          src="/images/profile.png"
+          alt="Muhammed Thaha – Python Full Stack Developer"
+          fill
+          className="object-cover object-top rounded-full"
+          priority
+        />
       </div>
+
+      {/* Bottom emerald shine arc */}
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-8 rounded-full bg-emerald-400/30 blur-2xl" />
 
       {/* Floating skill badges */}
       <FloatingBadge
@@ -253,124 +293,6 @@ function FloatingBadge({
       <span className={`w-2 h-2 rounded-full ${color}`} />
       <span className="text-xs font-semibold text-gray-700">{label}</span>
     </div>
-  );
-}
-
-function HeroOrchidSVG() {
-  return (
-    <svg
-      width="260"
-      height="260"
-      viewBox="0 0 260 260"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <defs>
-        <linearGradient id="petalGrad1" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#bbf7d0" stopOpacity="0.9" />
-          <stop offset="60%" stopColor="#4ade80" stopOpacity="0.75" />
-          <stop offset="100%" stopColor="#22c55e" stopOpacity="0.6" />
-        </linearGradient>
-        <linearGradient id="petalGrad2" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#d1fae5" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="#10b981" stopOpacity="0.5" />
-        </linearGradient>
-        <linearGradient id="centerGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#22c55e" />
-          <stop offset="100%" stopColor="#065f46" />
-        </linearGradient>
-        <filter id="petalglow">
-          <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-          <feMerge>
-            <feMergeNode in="coloredBlur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        <filter id="softglow">
-          <feGaussianBlur stdDeviation="6" result="coloredBlur" />
-          <feMerge>
-            <feMergeNode in="coloredBlur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        <radialGradient id="glassPetal" cx="40%" cy="30%" r="70%">
-          <stop offset="0%" stopColor="white" stopOpacity="0.6" />
-          <stop offset="100%" stopColor="#86efac" stopOpacity="0.3" />
-        </radialGradient>
-      </defs>
-
-      {/* Large background petals */}
-      {[0, 72, 144, 216, 288].map((angle, i) => (
-        <g key={i} transform={`rotate(${angle} 130 130)`}>
-          <ellipse
-            cx="130"
-            cy="68"
-            rx="22"
-            ry="58"
-            fill="url(#petalGrad1)"
-            filter="url(#petalglow)"
-            style={{ backdropFilter: "blur(4px)" }}
-          />
-          <ellipse
-            cx="130"
-            cy="68"
-            rx="12"
-            ry="40"
-            fill="url(#glassPetal)"
-            opacity="0.5"
-          />
-        </g>
-      ))}
-
-      {/* Inner petals (offset 36deg) */}
-      {[36, 108, 180, 252, 324].map((angle, i) => (
-        <g key={i} transform={`rotate(${angle} 130 130)`}>
-          <ellipse
-            cx="130"
-            cy="85"
-            rx="14"
-            ry="40"
-            fill="url(#petalGrad2)"
-            opacity="0.8"
-          />
-        </g>
-      ))}
-
-      {/* Stem */}
-      <path
-        d="M130 155 Q125 185 120 210 Q118 225 122 235"
-        stroke="#22c55e"
-        strokeWidth="3"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.7"
-      />
-      <path
-        d="M126 175 Q110 170 100 160 Q92 152 96 144"
-        stroke="#4ade80"
-        strokeWidth="2"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.5"
-      />
-      <path
-        d="M127 190 Q145 185 152 172"
-        stroke="#4ade80"
-        strokeWidth="2"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.5"
-      />
-
-      {/* Center */}
-      <circle cx="130" cy="130" r="24" fill="white" opacity="0.9" filter="url(#softglow)" />
-      <circle cx="130" cy="130" r="18" fill="url(#centerGrad)" opacity="0.95" />
-      <circle cx="130" cy="130" r="8" fill="white" opacity="0.7" />
-      <circle cx="126" cy="126" r="3" fill="white" opacity="0.9" />
-
-      {/* Highlight specular */}
-      <ellipse cx="122" cy="118" rx="6" ry="4" fill="white" opacity="0.45" transform="rotate(-20 122 118)" />
-    </svg>
   );
 }
 
